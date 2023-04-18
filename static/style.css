@@ -1,0 +1,188 @@
+@font-face {
+    font-family: 'B Titr';
+    src: url('/static/fonts/B-Titr.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Calibri';
+    src: local('Calibri'), local('Calibri-Bold'), url('/static/fonts/Calibri-Bold.ttf') format('truetype');
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Calibri', Arial, sans-serif;
+    background: linear-gradient(135deg, #f0f2f5, #e0e4e8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-align: center;
+    direction: ltr;
+}
+
+.header {
+    background: linear-gradient(135deg, #ff6f61, #d83f3f);
+    color: #fff;
+    padding: 20px;
+    width: 100%;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    text-align: center;
+}
+
+.hashtag {
+    font-family: 'B Titr', Arial, sans-serif;
+    font-size: 36px;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.telegram-id {
+    font-family: 'Calibri', sans-serif;
+    font-size: 20px;
+    color: #ffffff;
+    margin-top: 10px; /* Space between hashtag and telegram ID */
+}
+
+.telegram-id a {
+    color: #ffeb3b;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: bold;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    animation: linkAnimation 2s infinite;
+}
+
+@keyframes linkAnimation {
+    0% { color: #ffeb3b; }
+    50% { color: #ff9800; }
+    100% { color: #ffeb3b; }
+}
+
+.telegram-id a:hover {
+    color: #ff9800;
+    text-shadow: 0 0 8px rgba(255, 152, 0, 0.7);
+}
+
+.container {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 600px;
+    margin-top: 100px; /* To make space for fixed header */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: containerAnimation 1s ease-in-out;
+}
+
+@keyframes containerAnimation {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.container:hover {
+    transform: scale(1.02);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+}
+
+h1 {
+    font-family: 'B Titr', Arial, sans-serif;
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #333;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    animation: headingAnimation 1s ease-in-out;
+}
+
+@keyframes headingAnimation {
+    0% { opacity: 0; transform: translateY(-10px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+input[type="file"] {
+    border: 2px solid #007bff;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    width: calc(100% - 24px); /* Adjusting width to fit within container */
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    animation: inputAnimation 1s ease-in-out;
+}
+
+@keyframes inputAnimation {
+    0% { opacity: 0; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+input[type="file"]:hover {
+    border-color: #0056b3;
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+button {
+    background: linear-gradient(135deg, #ff6f61, #d83f3f);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    animation: buttonAnimation 1s ease-in-out;
+}
+
+@keyframes buttonAnimation {
+    0% { transform: scale(0.95); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+button:hover {
+    background: linear-gradient(135deg, #d83f3f, #ff6f61);
+    transform: scale(1.05);
+}
+
+#status {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #333;
+}
+
+#progressContainer {
+    width: 100%;
+    background-color: #f3f3f3;
+    border-radius: 8px;
+    margin-top: 20px;
+    position: relative;
+    height: 30px;
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+#progressBar {
+    height: 100%;
+    background-color: #4caf50;
+    width: 0;
+    border-radius: 8px;
+    transition: width 0.4s ease;
+}
+
+#progressText {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 30px;
+    color: #333;
+    font-weight: bold;
+}
