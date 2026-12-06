@@ -1,13 +1,17 @@
 /* ================= ظاهر «شیشه‌ی مایع» تیره / روشن ================= */
 html[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #060a18; --ink: #eaf0ff; --muted: #9db0d3; --line: rgba(255,255,255,.12);
-    --glass: rgba(255,255,255,.07); --glass-border: rgba(255,255,255,.2); --hi: rgba(255,255,255,.28);
+    --bg: #060a18; --ink: #f2f6ff; --muted: #c3d0ec; --line: rgba(255,255,255,.12);
+    --glass: rgba(14,20,50,.42); --glass-border: rgba(255,255,255,.22); --hi: rgba(255,255,255,.28);
     --sheen: rgba(255,255,255,.12); --shadow: rgba(0,0,0,.45); --track: rgba(255,255,255,.1);
     --chip: rgba(255,255,255,.1); --chip-hover: rgba(255,255,255,.18); --link: #5eead4;
     --danger: #ff7b7b; --ok: #4ade80; --green: #4ade80;
     --warn-bg: rgba(255,176,32,.14); --warn-fg: #ffd37a; --badge-zero: rgba(255,255,255,.18);
-    --blob-o: .55; --logo-glow: .75;
+    --blob-o: .5; --logo-glow: .75;
+    --g1: #060a18; --g2: #101a3f; --g3: #1b1247;
+    --b1: #a855f7; --b2: #00e5ff; --b3: #ff4fd8; --b4: #3b82f6; --b5: #22d3ee;
+    --bub: rgba(255,255,255,.55); --bub-edge: rgba(255,255,255,.28); --spot: rgba(94,234,212,.22);
+    --shine: rgba(255,255,255,.14);
 }
 html[data-theme="light"] {
     color-scheme: light;
@@ -17,26 +21,51 @@ html[data-theme="light"] {
     --chip: rgba(255,255,255,.7); --chip-hover: rgba(255,255,255,.95); --link: #3f51e0;
     --danger: #d93a3a; --ok: #1f9d55; --green: #22a35a;
     --warn-bg: rgba(255,170,0,.16); --warn-fg: #8a5200; --badge-zero: rgba(26,33,66,.16);
-    --blob-o: .5; --logo-glow: .5;
+    --blob-o: .55; --logo-glow: .5;
+    --g1: #e8edfb; --g2: #f1e6ff; --g3: #dcf4ff;
+    --b1: #c19bff; --b2: #6ed0ff; --b3: #ffa9e0; --b4: #9fb1ff; --b5: #7ff0d6;
+    --bub: rgba(255,255,255,.9); --bub-edge: rgba(124,58,237,.30); --spot: rgba(99,102,241,.20);
+    --shine: rgba(255,255,255,.75);
 }
 html { background: var(--bg); transition: background .5s ease; }
 body { background: transparent !important; color: var(--ink); justify-content: flex-start; min-height: 100vh;
        position: relative; transition: color .4s ease; }
 
-/* لکه‌های رنگی متحرک پشت شیشه */
-body::before, body::after, html::before {
-    content: ''; position: fixed; z-index: 0; border-radius: 50%; pointer-events: none;
-    filter: blur(70px); opacity: var(--blob-o); transition: opacity .5s ease;
+/* ================= پس‌زمینه‌ی زنده (با fx.js ساخته می‌شود) =================
+   لایه‌ی ثابت: گرادیان آرام‌متحرک + لکه‌های رنگی شناور + حباب‌های نورانی + نور دنبال‌کننده‌ی لمس */
+.bg-fx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+         background: linear-gradient(125deg, var(--g1), var(--g2) 30%, var(--g3) 60%, var(--g1));
+         background-size: 320% 320%; animation: gradShift 34s ease-in-out infinite; }
+.bg-fx .blob { position: absolute; width: min(72vmax, 680px); height: min(72vmax, 680px); border-radius: 50%;
+               opacity: var(--blob-o); will-change: transform; transition: opacity .6s ease; }
+.bg-fx .b1 { top: -22%; left: -26%;  background: radial-gradient(circle, var(--b1), transparent 66%); animation: driftA 21s ease-in-out infinite alternate; }
+.bg-fx .b2 { bottom: -26%; right: -28%; background: radial-gradient(circle, var(--b2), transparent 66%); animation: driftB 25s ease-in-out infinite alternate; }
+.bg-fx .b3 { top: 30%; left: 28%; width: min(52vmax, 480px); height: min(52vmax, 480px);
+             background: radial-gradient(circle, var(--b3), transparent 66%); animation: driftC 29s ease-in-out infinite alternate; }
+.bg-fx .b4 { top: -18%; right: -24%; width: min(58vmax, 540px); height: min(58vmax, 540px);
+             background: radial-gradient(circle, var(--b4), transparent 66%); animation: driftD 31s ease-in-out infinite alternate; }
+.bg-fx .b5 { bottom: -20%; left: -22%; width: min(56vmax, 520px); height: min(56vmax, 520px);
+             background: radial-gradient(circle, var(--b5), transparent 66%); animation: driftE 27s ease-in-out infinite alternate; }
+.bg-fx .bub { position: absolute; bottom: -80px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+              background: radial-gradient(circle at 30% 28%, var(--bub), transparent 62%);
+              border: 1px solid var(--bub-edge); animation: bubRise var(--d, 20s) linear var(--dl, 0s) infinite; }
+.bg-fx .spot { position: absolute; left: 0; top: 0; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%;
+               background: radial-gradient(circle, var(--spot), transparent 65%); opacity: 0; transition: opacity .7s ease;
+               will-change: transform; }
+.bg-fx .spot.on { opacity: 1; }
+@keyframes gradShift { 0%, 100% { background-position: 0% 40%; } 50% { background-position: 100% 60%; } }
+@keyframes driftA { 0% { transform: translate(0, 0) scale(1) rotate(0); }   100% { transform: translate(34vw, 30vh) scale(1.25) rotate(40deg); } }
+@keyframes driftB { 0% { transform: translate(0, 0) scale(1.1); }           100% { transform: translate(-36vw, -26vh) scale(.9) rotate(-30deg); } }
+@keyframes driftC { 0% { transform: translate(-14vw, 10vh) scale(.8); }     100% { transform: translate(20vw, -18vh) scale(1.2) rotate(60deg); } }
+@keyframes driftD { 0% { transform: translate(0, 0) scale(.9); }            100% { transform: translate(-30vw, 34vh) scale(1.2); } }
+@keyframes driftE { 0% { transform: translate(0, 0) scale(1.15); }          100% { transform: translate(32vw, -30vh) scale(.85) rotate(-50deg); } }
+@keyframes bubRise {
+    0%   { transform: translate3d(0, 0, 0) scale(.6); opacity: 0; }
+    10%  { opacity: var(--o, .6); }
+    50%  { transform: translate3d(var(--sx, 30px), -58vh, 0) scale(1); }
+    90%  { opacity: var(--o, .6); }
+    100% { transform: translate3d(calc(var(--sx, 30px) * -1), -120vh, 0) scale(1.15); opacity: 0; }
 }
-body::before { width: 460px; height: 460px; top: -140px; left: -120px;
-               background: radial-gradient(circle, #a855f7, transparent 68%); animation: drift1 19s ease-in-out infinite alternate; }
-body::after  { width: 500px; height: 500px; bottom: -170px; right: -140px;
-               background: radial-gradient(circle, #00e5ff, transparent 68%); animation: drift2 23s ease-in-out infinite alternate; }
-html::before { width: 360px; height: 360px; top: 38%; left: 42%;
-               background: radial-gradient(circle, #ff4fd8, transparent 68%); animation: drift3 27s ease-in-out infinite alternate; }
-@keyframes drift1 { to { transform: translate(140px, 190px) scale(1.15); } }
-@keyframes drift2 { to { transform: translate(-170px, -120px) scale(1.1); } }
-@keyframes drift3 { to { transform: translate(-150px, 90px) scale(.85); } }
 
 /* ---------- هدر و لوگو ---------- */
 .hero { position: relative; z-index: 2; width: 100%; max-width: 640px; display: flex; flex-wrap: wrap;
@@ -89,3 +118,55 @@ html[data-theme="light"] .hero .hashtag { background-image: linear-gradient(100d
          transition: background .4s ease, border-color .4s ease; }
 .panel::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
                  background: linear-gradient(135deg, var(--sheen) 0%, transparent 42%); }
+
+/* ================= افکت‌ها و انیمیشن‌های مشترک ================= */
+/* ورود پنل‌ها */
+.panel:nth-child(3) { animation-delay: .08s; } .panel:nth-child(4) { animation-delay: .16s; }
+.panel:nth-child(5) { animation-delay: .24s; } .panel:nth-child(6) { animation-delay: .32s; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(22px) scale(.975); } to { opacity: 1; transform: none; } }
+
+/* برق نوری که هر چند ثانیه روی شیشه می‌گذرد */
+.panel::after { content: ''; position: absolute; top: -60%; bottom: -60%; left: -70%; width: 38%; pointer-events: none;
+                transform: rotate(18deg); background: linear-gradient(90deg, transparent, var(--shine), transparent);
+                animation: sweep 10s ease-in-out infinite; }
+.panel:nth-child(even)::after { animation-delay: -5s; }
+@keyframes sweep { 0%, 60% { left: -70%; } 100% { left: 140%; } }
+
+/* حاشیه‌ی نورانیِ نفس‌کش پنل‌ها */
+.panel { animation: panelIn .75s cubic-bezier(.2, .8, .2, 1) both, breathe 7s ease-in-out 1s infinite; }
+@keyframes breathe {
+    0%, 100% { box-shadow: 0 14px 40px var(--shadow), inset 0 1px 0 var(--hi), inset 0 -1px 0 rgba(255,255,255,.05); }
+    50%      { box-shadow: 0 18px 54px var(--shadow), 0 0 34px rgba(139,92,246,.22), inset 0 1px 0 var(--hi), inset 0 -1px 0 rgba(255,255,255,.05); }
+}
+
+/* دکمه‌ها: ریپل لمسی */
+.pick, button, .fdl { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,.5);
+          transform: scale(0); animation: ripple .65s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.pick:active, button:active:not(:disabled) { transform: scale(.97); }
+
+/* نوار پیشرفت: راه‌راه متحرک هنگام دریافت */
+.q-item[data-state="uploading"] .bar-fill, .tr.active .fill {
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.24) 0 10px, transparent 10px 20px),
+                      linear-gradient(90deg, #22d3ee, #8b5cf6, #ff4fd8);
+    background-size: 28px 28px, 100% 100%;
+    animation: stripes .9s linear infinite;
+}
+@keyframes stripes { to { background-position: 28px 0, 0 0; } }
+
+/* نشانگرهای کوچک */
+.badge:not(.zero) { animation: badgePulse 1.8s ease-in-out infinite; }
+@keyframes badgePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(139,92,246,.55); } 50% { box-shadow: 0 0 0 7px rgba(139,92,246,0); } }
+.fwnote { animation: panelIn .5s ease both; }
+.st-done { animation: pop .5s ease both; }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+
+/* کلید تیره/روشن: دکمه‌ی فعال کمی می‌درخشد */
+.seg button[aria-pressed="true"] { animation: segGlow 3.2s ease-in-out infinite; }
+@keyframes segGlow { 0%, 100% { box-shadow: 0 2px 10px rgba(139,92,246,.5); } 50% { box-shadow: 0 2px 18px rgba(34,211,238,.65); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-fx, .bg-fx * { animation: none !important; }
+    .bg-fx .bub, .bg-fx .spot { display: none; }
+}

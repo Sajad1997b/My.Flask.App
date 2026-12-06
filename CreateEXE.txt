@@ -1,0 +1,2 @@
+pip install pyinstaller
+pyinstaller --noconsole --onefile --name "UnKnOwN File Sharing" --icon static\logo.ico --add-data "static;static" --add-data "templates;templates" --collect-all webview App.py

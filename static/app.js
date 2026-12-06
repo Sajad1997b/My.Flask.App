@@ -439,9 +439,10 @@
                 div.textContent = 'هنوز فایلی آپلود نشده است.';
                 listEl.appendChild(div);
             }
-            for (const f of d.files) {
+            d.files.forEach((f, i) => {
                 const row = document.createElement('div');
                 row.className = 'frow';
+                row.style.setProperty('--n', Math.min(i, 12));
                 row.dataset.name = f.name;
                 row.setAttribute('role', 'row');
 
@@ -484,7 +485,7 @@
 
                 row.append(chk, name, type, size, dl);
                 listEl.appendChild(row);
-            }
+            });
             diskEl.textContent = 'فضای خالی دیسک: ' + fmt(d.free);
             updateSelection();
         } catch (e) {
