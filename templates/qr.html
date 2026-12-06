@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR صفحه‌ی بارگذاری</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <span class="hashtag">#UnKnOwN</span>
+        <a class="telegram-id" href="https://t.me/Em_pty" target="_blank" rel="noopener">T.me/Em_pty</a>
+    </header>
+
+    <main class="container qr-card">
+        <h1>با گوشی اسکن کنید</h1>
+        <div class="qr">{{ svg|safe }}</div>
+        <p class="qr-url"><a href="{{ url }}">{{ url }}</a></p>
+        <p class="hint">گوشی و کامپیوتر باید به یک شبکه وصل باشند. اگر صفحه باز نشد، در پنجره‌ی فایروال ویندوز دسترسی «Private networks» را برای Python مجاز کنید.</p>
+    </main>
+</body>
+</html>

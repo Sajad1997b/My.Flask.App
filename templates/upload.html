@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,62 +7,51 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="header">
+    <header class="header">
         <span class="hashtag">#UnKnOwN</span>
-    </div>
-    <div class="telegram-id">
-        <a href="https://t.me/Em_pty" target="_blank">T.me/Em_pty</a>
-    </div>
-    <div class="container">
+        <a class="telegram-id" href="https://t.me/Em_pty" target="_blank" rel="noopener">T.me/Em_pty</a>
+    </header>
+
+    <main class="container">
         <h1>فایل‌های خود را انتخاب کنید</h1>
-        <form id="uploadForm" action="" method="post" enctype="multipart/form-data">
-            <input type="file" name="file" id="fileInput">
-            <button type="submit" id="uploadButton">آپلود</button>
-        </form>
-        <div id="fileInfo" style="display: none;">
-            <p id="fileName"></p>
-            <p id="fileSize"></p>
+
+        <input type="file" id="fileInput" multiple>
+        <ul id="queue" class="queue"></ul>
+
+        <div id="overall" class="overall" hidden>
+            <div class="bar"><div id="overallFill" class="bar-fill"></div></div>
+            <div id="overallText" class="overall-text"></div>
         </div>
-        <div id="status">{{ status }}</div>
-        <div id="progressContainer" style="display: none;">
-            <div id="progressBar"></div>
-            <div id="progressText">0%</div>
+
+        <div class="actions">
+            <button type="button" id="uploadButton">آپلود</button>
+            <button type="button" id="cancelButton" class="secondary" hidden>لغو</button>
         </div>
-        <h2>فایل‌های موجود:</h2>
-        <ul>
-            {% for filename in files %}
-            <li><a href="{{ url_for('download_file', filename=filename) }}">{{ filename }}</a></li>
-            {% endfor %}
-        </ul>
-    </div>
-    <script>
-        document.getElementById('fileInput').addEventListener('change', function() {
-            const fileInput = document.getElementById('fileInput');
-            const file = fileInput.files[0];
+        <div id="status" role="status" aria-live="polite"></div>
 
-            if (file) {
-                document.getElementById('fileName').textContent = 'نام فایل: ' + file.name;
-                document.getElementById('fileSize').textContent = 'حجم فایل: ' + (file.size / 1024 / 1024).toFixed(2) + ' MB';
-                document.getElementById('fileInfo').style.display = 'block';
-            } else {
-                document.getElementById('fileInfo').style.display = 'none';
-            }
-        });
+        <h2>فایل‌های موجود</h2>
+        <div class="list-meta">
+            <span id="diskInfo"></span>
+            <button type="button" id="refreshButton" class="link">بروزرسانی</button>
+        </div>
+        <ul id="fileList" class="files"></ul>
+    </main>
 
-        document.getElementById('uploadForm').addEventListener('submit', function(event) {
-            event.preventDefault();
-            const fileInput = document.getElementById('fileInput');
-            const file = fileInput.files[0];
-            const formData = new FormData();
-            formData.append('file', file);
+    <dialog id="dupDialog">
+        <p class="dlg-title">فایل تکراری</p>
+        <p>فایلی با نام <bdi id="dupName"></bdi> از قبل وجود دارد. چه کنم؟</p>
+        <label id="dupAllRow" class="dlg-check">
+            <input type="checkbox" id="dupAll">
+            همین انتخاب برای بقیه‌ی فایل‌های تکراری هم اعمال شود
+        </label>
+        <div class="dlg-actions">
+            <button type="button" data-action="replace">جایگزین کن</button>
+            <button type="button" data-action="rename" class="secondary">تغییر نام</button>
+            <button type="button" data-action="skip" class="secondary">رد کن</button>
+            <button type="button" data-action="cancel" class="link">لغو کل آپلود</button>
+        </div>
+    </dialog>
 
-            if (file) {
-                // Show progress bar
-                document.getElementById('progressContainer').style.display = 'block';
-
-                const xhr = new XMLHttpRequest();
-                xhr.open('POST', '/', true);
-
-                xhr.upload.addEventListener('progress', function(event) {
-                    if (event.lengthComputable) {
-                        const percent = Math.round((event.loaded / event.total) * 100
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

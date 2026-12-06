@@ -1,11 +1,20 @@
 @font-face {
     font-family: 'B Titr';
-    src: url('/static/fonts/B-Titr.ttf') format('truetype');
+    src: url('fonts/B-Titr.ttf') format('truetype');
+    font-display: swap;
 }
 
-@font-face {
-    font-family: 'Calibri';
-    src: local('Calibri'), local('Calibri-Bold'), url('/static/fonts/Calibri-Bold.ttf') format('truetype');
+:root {
+    --red-1: #ff6f61;
+    --red-2: #d83f3f;
+    --blue: #007bff;
+    --green: #4caf50;
+    --ink: #333;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --warn: #b26a00;
+    --danger: #c62828;
+    --ok: #2e7d32;
 }
 
 * {
@@ -14,175 +23,404 @@
     padding: 0;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
-    font-family: 'Calibri', Arial, sans-serif;
-    background: linear-gradient(135deg, #f0f2f5, #e0e4e8);
+    font-family: system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #f0f2f5, #e0e4e8) fixed;
+    color: var(--ink);
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    height: 100vh;
-    text-align: center;
-    direction: ltr;
 }
 
+/* ---------- هدر ---------- */
 .header {
-    background: linear-gradient(135deg, #ff6f61, #d83f3f);
-    color: #fff;
-    padding: 20px;
-    width: 100%;
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: 0;
-    z-index: 1000;
+    z-index: 10;
+    width: 100%;
+    padding: 14px 20px;
     text-align: center;
+    color: #fff;
+    background: linear-gradient(135deg, var(--red-1), var(--red-2));
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
 }
 
 .hashtag {
+    display: inline-block;
+    direction: ltr;
     font-family: 'B Titr', Arial, sans-serif;
-    font-size: 36px;
+    font-size: 32px;
     font-weight: bold;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .telegram-id {
-    font-family: 'Calibri', sans-serif;
-    font-size: 20px;
-    color: #ffffff;
-    margin-top: 10px; /* Space between hashtag and telegram ID */
-}
-
-.telegram-id a {
+    display: block;
+    direction: ltr;
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: bold;
     color: #ffeb3b;
     text-decoration: none;
-    font-size: 20px;
-    font-weight: bold;
-    transition: color 0.3s ease, text-shadow 0.3s ease;
     animation: linkAnimation 2s infinite;
 }
 
-@keyframes linkAnimation {
-    0% { color: #ffeb3b; }
-    50% { color: #ff9800; }
-    100% { color: #ffeb3b; }
-}
-
-.telegram-id a:hover {
+.telegram-id:hover {
     color: #ff9800;
     text-shadow: 0 0 8px rgba(255, 152, 0, 0.7);
 }
 
+@keyframes linkAnimation {
+    0%, 100% { color: #ffeb3b; }
+    50% { color: #ff9800; }
+}
+
+/* ---------- کارت اصلی ---------- */
 .container {
-    background: #ffffff;
-    padding: 30px;
+    width: calc(100% - 24px);
+    max-width: 640px;
+    margin: 24px auto;
+    padding: 24px;
+    background: #fff;
     border-radius: 12px;
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
-    width: 90%;
-    max-width: 600px;
-    margin-top: 100px; /* To make space for fixed header */
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    animation: containerAnimation 1s ease-in-out;
+    animation: containerAnimation 0.6s ease-out;
 }
 
 @keyframes containerAnimation {
-    0% { opacity: 0; transform: translateY(20px); }
-    100% { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.container:hover {
-    transform: scale(1.02);
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+h1, h2 {
+    font-family: 'B Titr', Tahoma, Arial, sans-serif;
+    color: var(--ink);
 }
 
 h1 {
-    font-family: 'B Titr', Arial, sans-serif;
-    font-size: 28px;
+    font-size: 26px;
+    text-align: center;
     margin-bottom: 20px;
-    color: #333;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
-    animation: headingAnimation 1s ease-in-out;
 }
 
-@keyframes headingAnimation {
-    0% { opacity: 0; transform: translateY(-10px); }
-    100% { opacity: 1; transform: translateY(0); }
+h2 {
+    font-size: 20px;
+    margin: 28px 0 8px;
 }
 
+/* ---------- انتخاب فایل ---------- */
 input[type="file"] {
-    border: 2px solid #007bff;
+    width: 100%;
     padding: 12px;
+    border: 2px solid var(--blue);
     border-radius: 8px;
-    margin-bottom: 15px;
-    width: calc(100% - 24px); /* Adjusting width to fit within container */
-    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    animation: inputAnimation 1s ease-in-out;
-}
-
-@keyframes inputAnimation {
-    0% { opacity: 0; transform: scale(0.95); }
-    100% { opacity: 1; transform: scale(1); }
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.12);
+    transition: border-color 0.2s ease;
 }
 
 input[type="file"]:hover {
     border-color: #0056b3;
-    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
+input[type="file"]:disabled {
+    opacity: 0.5;
+}
+
+/* ---------- دکمه‌ها ---------- */
 button {
-    background: linear-gradient(135deg, #ff6f61, #d83f3f);
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 8px;
-    cursor: pointer;
+    font: inherit;
     font-size: 16px;
-    transition: background 0.3s ease, transform 0.3s ease;
+    color: #fff;
+    background: linear-gradient(135deg, var(--red-1), var(--red-2));
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    cursor: pointer;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    animation: buttonAnimation 1s ease-in-out;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-@keyframes buttonAnimation {
-    0% { transform: scale(0.95); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
 }
 
-button:hover {
-    background: linear-gradient(135deg, #d83f3f, #ff6f61);
-    transform: scale(1.05);
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
 }
 
-#status {
-    margin-top: 15px;
-    font-weight: bold;
-    color: #333;
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-#progressContainer {
-    width: 100%;
-    background-color: #f3f3f3;
+button.secondary {
+    color: var(--ink);
+    background: #eef0f3;
+    box-shadow: none;
+}
+
+button.link {
+    color: var(--blue);
+    background: none;
+    box-shadow: none;
+    padding: 4px 8px;
+    font-size: 14px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+/* ---------- صف انتخاب‌شده‌ها ---------- */
+.queue {
+    list-style: none;
+    margin-top: 14px;
+}
+
+.q-item {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
     border-radius: 8px;
-    margin-top: 20px;
-    position: relative;
-    height: 30px;
-    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-#progressBar {
-    height: 100%;
-    background-color: #4caf50;
+.q-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.q-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.q-size {
+    flex: none;
+    direction: ltr;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.q-remove {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 14px;
+    color: var(--muted);
+    background: #eef0f3;
+    box-shadow: none;
+}
+
+.q-state {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.q-item[data-state="done"] { border-color: var(--green); }
+.q-item[data-state="done"] .q-state { color: var(--ok); }
+.q-item[data-state="failed"] { border-color: var(--danger); }
+.q-item[data-state="failed"] .q-state { color: var(--danger); }
+.q-item[data-state="skipped"] { opacity: 0.6; }
+
+/* ---------- نوار پیشرفت ---------- */
+.bar {
+    height: 14px;
+    margin-top: 8px;
+    background: #e9ecef;
+    border-radius: 7px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.bar-fill {
     width: 0;
-    border-radius: 8px;
-    transition: width 0.4s ease;
+    height: 100%;
+    background: var(--green);
+    border-radius: 7px;
+    transition: width 0.2s linear;
 }
 
-#progressText {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    line-height: 30px;
-    color: #333;
-    font-weight: bold;
+.overall {
+    margin-top: 14px;
+}
+
+.overall .bar {
+    height: 20px;
+    border-radius: 10px;
+}
+
+.overall-text {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* ---------- پیام وضعیت ---------- */
+#status {
+    min-height: 1.5em;
+    margin-top: 14px;
+    font-weight: 600;
+    line-height: 1.8;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#status[data-kind="error"] { color: var(--danger); }
+#status[data-kind="warn"] { color: var(--warn); }
+#status[data-kind="ok"] { color: var(--ok); }
+
+/* ---------- فهرست فایل‌های موجود ---------- */
+.list-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.files {
+    list-style: none;
+}
+
+.files li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.files li:last-child {
+    border-bottom: none;
+}
+
+.files a {
+    color: var(--blue);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.files a:hover {
+    text-decoration: underline;
+}
+
+.files .name {
+    flex: 1 1 220px;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.files .meta {
+    direction: ltr;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.files .dl {
+    font-size: 14px;
+}
+
+.files .empty {
+    color: var(--muted);
+}
+
+/* ---------- پنجره‌ی فایل تکراری ---------- */
+dialog {
+    width: min(92vw, 440px);
+    margin: auto;
+    padding: 22px;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    color: var(--ink);
+    line-height: 1.9;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.dlg-title {
+    font-family: 'B Titr', Tahoma, Arial, sans-serif;
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.dlg-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.dlg-check input {
+    margin-top: 7px;
+}
+
+.dlg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* ---------- صفحه‌ی QR ---------- */
+.qr-card {
+    text-align: center;
+}
+
+.qr svg {
+    display: block;
+    width: min(320px, 80vw);
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.qr-url {
+    direction: ltr;
+    margin-top: 14px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.qr-url a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+.hint {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
