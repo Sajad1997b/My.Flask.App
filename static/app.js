@@ -352,37 +352,141 @@
     });
 
     // --------------------------------------------------- files already on the PC
+    const TYPES = [
+        ['🖼 عکس', 'jpg jpeg png gif webp bmp heic heif svg tif tiff ico raw'],
+        ['🎬 فیلم', 'mp4 mkv avi mov wmv flv webm m4v 3gp ts mpg mpeg'],
+        ['🎵 صدا', 'mp3 wav flac aac ogg m4a wma opus amr'],
+        ['📄 سند', 'pdf doc docx xls xlsx ppt pptx odt ods odp csv rtf epub'],
+        ['📝 متن', 'txt md log json xml html htm css js py ini'],
+        ['🗜 فشرده', 'zip rar 7z tar gz bz2 xz iso'],
+        ['⚙ برنامه', 'exe msi apk apks xapk bat sh dmg deb'],
+    ];
+    const EXT_TYPE = new Map();
+    TYPES.forEach(([label, exts]) => exts.split(' ').forEach((e) => EXT_TYPE.set(e, label)));
+
+    function fileType(name) {
+        const i = name.lastIndexOf('.');
+        const ext = i > 0 ? name.slice(i + 1).toLowerCase() : '';
+        return EXT_TYPE.get(ext) || '📁 فایل';
+    }
+
+    const selected = new Set();   // names of ticked files
+    let shown = [];               // files currently listed
+    const selAll = $('selAll');
+    const selBar = $('selBar');
+
+    function updateSelection() {
+        for (const n of Array.from(selected)) if (!shown.some((f) => f.name === n)) selected.delete(n);
+        const n = selected.size;
+        selAll.checked = n > 0 && n === shown.length;
+        selAll.indeterminate = n > 0 && n < shown.length;
+        selBar.hidden = n === 0;
+        document.body.style.paddingBottom = n ? '84px' : '';
+        if (n) {
+            const bytes = shown.filter((f) => selected.has(f.name)).reduce((a, f) => a + f.size, 0);
+            $('selInfo').textContent = `${n} فایل انتخاب شد (${fmt(bytes)})`;
+            $('selDownload').textContent = n === 1 ? 'دانلود' : 'دانلود (zip)';
+        }
+        listEl.querySelectorAll('.frow').forEach((row) => {
+            const on = selected.has(row.dataset.name);
+            row.classList.toggle('sel', on);
+            row.querySelector('input').checked = on;
+        });
+    }
+
+    function downloadSelected() {
+        const names = shown.filter((f) => selected.has(f.name)).map((f) => f.name);
+        if (!names.length) return;
+        if (names.length === 1) {   // one file: a direct download, no zip needed
+            const a = document.createElement('a');
+            a.href = '/files/' + encodeURIComponent(names[0]) + '?dl=1';
+            a.download = names[0];
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            return;
+        }
+        const form = $('zipForm');
+        form.replaceChildren();
+        for (const n of names) {
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'f';
+            inp.value = n;
+            form.appendChild(inp);
+        }
+        form.submit();
+    }
+
+    selAll.addEventListener('change', () => {
+        selected.clear();
+        if (selAll.checked) shown.forEach((f) => selected.add(f.name));
+        updateSelection();
+    });
+    $('selClear').addEventListener('click', () => { selected.clear(); updateSelection(); });
+    $('selDownload').addEventListener('click', downloadSelected);
+
     async function loadFiles() {
         try {
             const r = await fetch('/api/files', { cache: 'no-store' });
             const d = await r.json();
             listEl.replaceChildren();
-            if (d.error) { diskEl.textContent = d.error; return; }
+            if (d.error) { diskEl.textContent = d.error; shown = []; updateSelection(); return; }
+            shown = d.files;
             if (!d.files.length) {
-                const li = document.createElement('li');
-                li.className = 'empty';
-                li.textContent = 'هنوز فایلی آپلود نشده است.';
-                listEl.appendChild(li);
+                const div = document.createElement('div');
+                div.className = 'fempty';
+                div.textContent = 'هنوز فایلی آپلود نشده است.';
+                listEl.appendChild(div);
             }
             for (const f of d.files) {
-                const li = document.createElement('li');
-                const a = document.createElement('a');
-                a.className = 'name';
-                a.href = '/files/' + encodeURIComponent(f.name);
-                a.target = '_blank';
-                a.rel = 'noopener';
-                a.textContent = f.name;
-                const meta = document.createElement('span');
-                meta.className = 'meta';
-                meta.textContent = `${fmt(f.size)} — ${ltr(fmtDate(f.mtime))}`;
+                const row = document.createElement('div');
+                row.className = 'frow';
+                row.dataset.name = f.name;
+                row.setAttribute('role', 'row');
+
+                const chk = document.createElement('label');
+                chk.className = 'fchk';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.setAttribute('aria-label', 'انتخاب ' + f.name);
+                cb.addEventListener('change', () => {
+                    if (cb.checked) selected.add(f.name); else selected.delete(f.name);
+                    updateSelection();
+                });
+                chk.appendChild(cb);
+
+                // نام: یک خط و کوتاه‌شده؛ با لمس کردن، نام کامل نشان داده می‌شود
+                const name = document.createElement('span');
+                name.className = 'fname';
+                name.title = f.name;
+                const bdi = document.createElement('bdi');
+                bdi.textContent = f.name;
+                name.appendChild(bdi);
+                name.addEventListener('click', () => name.classList.toggle('open'));
+
+                const type = document.createElement('span');
+                type.className = 'ftype';
+                type.textContent = fileType(f.name);
+
+                const size = document.createElement('span');
+                size.className = 'fsize';
+                size.title = fmtDate(f.mtime);
+                size.textContent = fmt(f.size);
+
                 const dl = document.createElement('a');
-                dl.className = 'dl';
-                dl.href = a.getAttribute('href') + '?dl=1';
-                dl.textContent = 'دانلود';
-                li.append(a, meta, dl);
-                listEl.appendChild(li);
+                dl.className = 'fdl';
+                dl.href = '/files/' + encodeURIComponent(f.name) + '?dl=1';
+                dl.download = f.name;
+                dl.title = 'دانلود';
+                dl.setAttribute('aria-label', 'دانلود ' + f.name);
+                dl.textContent = '⬇';
+
+                row.append(chk, name, type, size, dl);
+                listEl.appendChild(row);
             }
             diskEl.textContent = 'فضای خالی دیسک: ' + fmt(d.free);
+            updateSelection();
         } catch (e) {
             diskEl.textContent = 'دریافت فهرست فایل‌ها ممکن نشد.';
         }

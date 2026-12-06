@@ -52,8 +52,21 @@
             <span id="diskInfo"></span>
             <button type="button" id="refreshButton" class="link">بروزرسانی</button>
         </div>
-        <ul id="fileList" class="files"></ul>
+        <div class="ftable" role="table" aria-label="فایل‌های موجود">
+            <div class="frow fhead" role="row">
+                <label class="fchk" title="انتخاب همه"><input type="checkbox" id="selAll" aria-label="انتخاب همه"></label>
+                <span>نام فایل</span><span>نوع</span><span>حجم</span><span class="fdl"></span>
+            </div>
+            <div id="fileList" role="rowgroup"></div>
+        </div>
     </main>
+
+    <div id="selBar" class="selbar" hidden>
+        <span id="selInfo"></span>
+        <button type="button" id="selDownload">دانلود</button>
+        <button type="button" id="selClear" class="secondary">لغو انتخاب</button>
+    </div>
+    <form id="zipForm" method="post" action="/api/download-zip" hidden></form>
 
     <dialog id="dupDialog">
         <p class="dlg-title">فایل تکراری</p>

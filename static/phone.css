@@ -58,3 +58,38 @@ dialog::backdrop { background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
 .hero.phone { padding-top: 14px; }
 .hero.phone .logo-wrap { width: 84px; height: 84px; }
 .hero.phone .hashtag { font-size: 30px; }
+
+/* ---------- جدول فایل‌های موجود ---------- */
+.ftable { border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; background: var(--glass); }
+.frow { display: grid; grid-template-columns: 38px minmax(0, 1fr) 68px 74px 42px; align-items: center;
+        column-gap: 6px; padding: 0 6px; min-height: 46px; border-top: 1px solid var(--line); font-size: 13px; }
+.fhead span { white-space: nowrap; }
+.fhead span:nth-child(4) { text-align: end; }
+.fhead { min-height: 38px; border-top: 0; font-size: 12px; color: var(--muted); background: var(--chip); }
+.frow.sel { background: rgba(139, 92, 246, .22); }
+.fchk { display: flex; align-items: center; justify-content: center; height: 46px; cursor: pointer; }
+.fchk input { width: 20px; height: 20px; accent-color: #8b5cf6; cursor: pointer; }
+.fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; cursor: pointer;
+         color: var(--ink); }
+.fname bdi { unicode-bidi: plaintext; }
+.fname.open { white-space: normal; overflow-wrap: anywhere; padding: 8px 0; line-height: 1.7; }
+.ftype { white-space: nowrap; font-size: 12px; color: var(--muted); }
+.fsize { white-space: nowrap; direction: ltr; text-align: end; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fdl { display: flex; align-items: center; justify-content: center; width: 36px; height: 32px; border-radius: 10px;
+       color: #fff; text-decoration: none; font-size: 16px; background: linear-gradient(135deg, #22d3ee, #8b5cf6);
+       box-shadow: 0 2px 10px rgba(139, 92, 246, .45); }
+.fhead .fdl { background: none; box-shadow: none; }
+.fempty { padding: 16px; text-align: center; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+@media (max-width: 420px) {
+    .container.panel { padding: 14px 10px; }
+    .frow { grid-template-columns: 32px minmax(0, 1fr) 60px 66px 38px; column-gap: 4px; padding: 0 4px; }
+    .fdl { width: 34px; }
+}
+
+/* نوار پایین: دانلود انتخاب‌شده‌ها */
+.selbar { position: fixed; z-index: 30; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+          max-width: 616px; margin-inline: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+          padding: 10px 12px; border-radius: 18px; background: var(--bg); border: 1px solid var(--glass-border);
+          box-shadow: 0 12px 40px var(--shadow); }
+.selbar span { flex: 1 1 100%; font-size: 13px; font-weight: 600; color: var(--ink); }
+.selbar button { flex: 1; padding: 10px 12px; font-size: 14px; }

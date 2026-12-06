@@ -12,9 +12,10 @@ import threading
 import time
 import uuid
 import webbrowser
+import zipfile
 from urllib.parse import unquote
 
-from flask import Flask, abort, jsonify, render_template, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory, stream_with_context
 
 from qr import qr_console, qr_svg
 
@@ -585,6 +586,75 @@ def api_upload():
             transfer_finish(tid, status, offset + received)
 
     return jsonify(ok=True, name=name, size=total)
+
+
+class _ZipSink:
+    """مقصد نوشتن zip که فقط بایت‌ها را جمع می‌کند تا یکی‌یکی برای کلاینت فرستاده شوند."""
+
+    def __init__(self):
+        self.chunks, self.pos = [], 0
+
+    def write(self, b):
+        self.chunks.append(bytes(b))
+        self.pos += len(b)
+        return len(b)
+
+    def flush(self):
+        pass
+
+    def tell(self):
+        return self.pos
+
+    def take(self):
+        data, self.chunks = b''.join(self.chunks), []
+        return data
+
+
+def zip_stream(items):
+    """فایل‌ها را بدون فشرده‌سازی و بدون فایل موقت، همان‌طور که خوانده می‌شوند داخل zip می‌ریزد."""
+    sink = _ZipSink()
+    with zipfile.ZipFile(sink, 'w', zipfile.ZIP_STORED, allowZip64=True) as zf:
+        for name, path in items:
+            try:
+                st = os.stat(path)
+                src = open(path, 'rb')
+            except OSError:
+                continue
+            info = zipfile.ZipInfo(name, date_time=time.localtime(max(st.st_mtime, 315532800))[:6])
+            info.compress_type = zipfile.ZIP_STORED
+            with src, zf.open(info, 'w', force_zip64=True) as dst:
+                while True:
+                    chunk = src.read(CHUNK_SIZE)
+                    if not chunk:
+                        break
+                    dst.write(chunk)
+                    data = sink.take()
+                    if data:
+                        yield data
+    data = sink.take()
+    if data:
+        yield data
+
+
+@app.post('/api/download-zip')
+def api_download_zip():
+    """دانلود چند فایل انتخاب‌شده در قالب یک zip (فرم POST با فیلدهای تکراری f)."""
+    if not UPLOAD_FOLDER:
+        return need_folder()
+    items, seen = [], set()
+    for n in request.form.getlist('f'):
+        if n in seen or n != os.path.basename(n) or n.endswith((TMP_SUFFIX, META_SUFFIX)):
+            continue
+        seen.add(n)
+        path = os.path.join(UPLOAD_FOLDER, n)
+        if os.path.isfile(path):
+            items.append((n, path))
+    if not items:
+        return error('فایلی برای دانلود پیدا نشد.', 404)
+    zname = time.strftime('files-%Y%m%d-%H%M%S.zip')
+    return Response(stream_with_context(zip_stream(items)), mimetype='application/zip',
+                    headers={'Content-Disposition': f'attachment; filename="{zname}"',
+                             'Cache-Control': 'no-store'})
 
 
 @app.get('/files/<path:filename>')
