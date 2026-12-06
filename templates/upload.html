@@ -1,18 +1,36 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="{{ theme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>بارگذاری فایل</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='phone.css') }}">
+    <script>
+        // ظاهر: انتخاب خود این گوشی (اگر داشت)، وگرنه همان تمی که روی کامپیوتر انتخاب شده
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('theme'); } catch (e) {}
+            if (t !== 'dark' && t !== 'light') t = '{{ theme }}';
+            document.documentElement.dataset.theme = t;
+        })();
+    </script>
 </head>
 <body>
-    <header class="header">
-        <span class="hashtag">#UnKnOwN</span>
-        <a class="telegram-id" href="https://t.me/Em_pty" target="_blank" rel="noopener">T.me/Em_pty</a>
+    <header class="hero phone">
+        <div class="logo-wrap"><img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="#UnKnOwN File Sharing"></div>
+        <div class="brand">
+            <span class="hashtag">#UnKnOwN</span>
+            <a class="telegram-id" href="https://t.me/Em_pty" target="_blank" rel="noopener">T.me/Em_pty</a>
+        </div>
+        <div class="seg" id="themeSeg" role="group" aria-label="ظاهر برنامه">
+            <button type="button" data-theme="dark">☾ تیره</button>
+            <button type="button" data-theme="light">☀ روشن</button>
+        </div>
     </header>
 
-    <main class="container">
+    <main class="container panel">
         <h1>فایل‌های خود را انتخاب کنید</h1>
 
         <input type="file" id="fileInput" multiple>
@@ -53,5 +71,21 @@
     </dialog>
 
     <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+        (function () {
+            var btns = document.querySelectorAll('#themeSeg button');
+            function show(t) {
+                document.documentElement.dataset.theme = t;
+                btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === t)); });
+            }
+            show(document.documentElement.dataset.theme);
+            btns.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    show(b.dataset.theme);
+                    try { localStorage.setItem('theme', b.dataset.theme); } catch (e) {}
+                });
+            });
+        })();
+    </script>
 </body>
 </html>

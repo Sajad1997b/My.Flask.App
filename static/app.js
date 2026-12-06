@@ -54,6 +54,9 @@
         queue.forEach((q) => { q.removeBtn.disabled = busy; });
     }
 
+    // شناسه‌ی فایل برای ادامه‌ی آپلود: همان فایل = همان نام + حجم + تاریخ تغییر
+    const fileId = (f) => `${f.name}|${f.size}|${f.lastModified}`;
+
     function sameFile(a, b) {
         return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
     }
@@ -95,7 +98,7 @@
         fileInput.value = '';
         // rows of a previous round (done / failed / skipped) are cleared first
         for (let i = queue.length - 1; i >= 0; i--) {
-            if (queue[i].state !== 'pending') {
+            if (queue[i].state === 'done' || queue[i].state === 'skipped') {
                 queue[i].el.remove();
                 queue.splice(i, 1);
             }
@@ -125,7 +128,7 @@
     }
 
     // ------------------------------------------------------------- one upload
-    function uploadOne(item, action, onLoaded) {
+    function uploadOne(item, action, onLoaded, offset = 0) {
         return new Promise((resolve) => {
             const f = item.file;
             const xhr = new XMLHttpRequest();
@@ -134,11 +137,17 @@
             xhr.responseType = 'json';
             xhr.setRequestHeader('Content-Type', 'application/octet-stream');
             xhr.setRequestHeader('X-File-Name', encodeURIComponent(f.name));
+            xhr.setRequestHeader('X-File-Id', encodeURIComponent(fileId(f)));
+            xhr.setRequestHeader('X-Total-Size', String(f.size));
+            xhr.setRequestHeader('X-Upload-Offset', String(offset));
             xhr.setRequestHeader('X-On-Conflict', action);
 
+            const startPct = f.size ? (offset / f.size) * 100 : 0;
             item.bar.hidden = false;
-            item.fill.style.width = '0%';
-            setItemState(item, 'uploading', ltr('0.0%'));
+            item.fill.style.width = startPct.toFixed(1) + '%';
+            setItemState(item, 'uploading', offset
+                ? `ادامه از ${ltr(startPct.toFixed(1) + '%')}...`
+                : ltr('0.0%'));
 
             let lastT = performance.now();
             let lastLoaded = 0;
@@ -146,20 +155,21 @@
 
             xhr.upload.onprogress = (e) => {
                 if (!e.lengthComputable) return;
-                const loaded = Math.min(e.loaded, f.size);
+                const sent = Math.min(e.loaded, f.size - offset);
+                const loaded = offset + sent;               // کل بایت‌های رسیده از فایل
                 const pct = f.size ? (loaded / f.size) * 100 : 100;
                 const now = performance.now();
                 if (now - lastT >= 500) {
-                    const inst = (loaded - lastLoaded) / ((now - lastT) / 1000);
+                    const inst = (sent - lastLoaded) / ((now - lastT) / 1000);
                     speed = speed ? speed * 0.6 + inst * 0.4 : inst;
                     lastT = now;
-                    lastLoaded = loaded;
+                    lastLoaded = sent;
                 }
                 item.fill.style.width = pct.toFixed(1) + '%';
                 item.stateEl.textContent = loaded >= f.size
                     ? 'ارسال شد، در حال ذخیره روی سیستم...'
                     : `${ltr(pct.toFixed(1) + '%')} — ${fmt(loaded)} از ${fmt(f.size)}` + (speed ? ` — ${ltr(fmt(speed) + '/s')}` : '');
-                onLoaded(loaded);
+                onLoaded(sent);
             };
 
             xhr.onload = () => {
@@ -170,24 +180,27 @@
                     const renamed = r.name && r.name !== f.name ? ` (با نام ${r.name})` : '';
                     setItemState(item, 'done', 'آپلود شد' + renamed);
                     resolve({ ok: true });
+                } else if (xhr.status === 409 && typeof r.have === 'number' && r.have !== offset) {
+                    // سرور بخش دیگری از فایل را دارد: از همان نقطه ادامه می‌دهیم
+                    resolve({ resync: true, have: r.have });
                 } else {
                     const msg = r.error || `خطای سرور (${xhr.status})`;
-                    setItemState(item, 'failed', msg);
+                    setItemState(item, 'failed', msg + ' — دوباره «آپلود» را بزنید تا ادامه یابد.');
                     resolve({ ok: false, fatal: xhr.status === 507, message: msg });
                 }
             };
             xhr.onerror = () => {
                 currentXhr = null;
                 const msg = 'ارتباط با سرور قطع شد.';
-                setItemState(item, 'failed', msg);
+                setItemState(item, 'failed', msg + ' — دوباره «آپلود» را بزنید تا از همین‌جا ادامه یابد.');
                 resolve({ ok: false, fatal: true, message: msg });
             };
             xhr.onabort = () => {
                 currentXhr = null;
-                setItemState(item, 'failed', 'لغو شد.');
+                setItemState(item, 'failed', 'لغو شد — با «آپلود» دوباره، ادامه می‌یابد.');
                 resolve({ ok: false, fatal: true, aborted: true });
             };
-            xhr.send(f);
+            xhr.send(offset ? f.slice(offset) : f);
         });
     }
 
@@ -199,7 +212,7 @@
             const r = await fetch('/api/check', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ files: items.map((i) => ({ name: i.file.name, size: i.file.size })) }),
+                body: JSON.stringify({ files: items.map((i) => ({ name: i.file.name, size: i.file.size, id: fileId(i.file) })) }),
             });
             check = await r.json();
             if (r.status === 409 && check.error) { setStatus(check.error, 'error'); return; }
@@ -222,7 +235,7 @@
         }
 
         // 2) duplicates: replace / rename / skip
-        const plan = items.map((item) => ({ item, action: 'rename' }));
+        const plan = items.map((item, i) => ({ item, action: 'rename', offset: Math.min((check.offsets || [])[i] || 0, item.file.size) }));
         let remembered = null;
         for (let k = 0; k < check.conflicts.length; k++) {
             const idx = check.conflicts[k];
@@ -255,7 +268,7 @@
         }
 
         // 3) free disk space, checked after we know what will really be uploaded
-        const need = todo.reduce((s, p) => s + p.item.file.size, 0);
+        const need = todo.reduce((s, p) => s + (p.item.file.size - p.offset), 0);
         if (need + L.margin > check.free) {
             setStatus(`فضای خالی دیسک کافی نیست. فضای لازم: ${fmt(need)} (به‌علاوه ${fmt(L.margin)} حاشیه‌ی اطمینان)، فضای خالی: ${fmt(check.free)}. چیزی آپلود نشد.`, 'error');
             return;
@@ -277,8 +290,14 @@
 
         for (const p of todo) {
             if (cancelled) break;
-            const res = await uploadOne(p.item, p.action, (loaded) => paint(loaded, ok + failed));
-            doneBytes += p.item.file.size;
+            let off = p.offset;
+            let res = await uploadOne(p.item, p.action, (loaded) => paint(loaded, ok + failed), off);
+            if (res.resync && !cancelled) {  // یک‌بار هم‌ترازی با نقطه‌ی واقعی سرور
+                off = res.have;
+                res = await uploadOne(p.item, p.action, (loaded) => paint(loaded, ok + failed), off);
+            }
+            doneBytes += p.item.file.size - p.offset;
+            if (res.resync) { res = { ok: false, message: 'ادامه‌ی آپلود ممکن نشد.' }; setItemState(p.item, 'failed', res.message); }
             if (res.ok) {
                 ok++;
             } else if (res.aborted) {
@@ -305,7 +324,7 @@
 
     uploadBtn.addEventListener('click', async () => {
         if (running) return;
-        const items = queue.filter((q) => q.state === 'pending');
+        const items = queue.filter((q) => q.state === 'pending' || q.state === 'failed');
         if (!items.length) {
             setStatus('لطفاً فایل انتخاب کنید.', 'warn');
             return;

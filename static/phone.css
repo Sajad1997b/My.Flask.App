@@ -1,0 +1,60 @@
+/* تم «شیشه‌ی مایع» برای صفحه‌های گوشی (upload.html و qr.html) — متغیرها در theme.css هستند */
+:root { --blue: var(--link); --warn: var(--warn-fg); }
+
+body { padding-bottom: 24px; }
+
+.container.panel { padding: 20px; margin-top: 14px; animation: containerAnimation .6s ease-out; }
+.container.panel > * { position: relative; z-index: 1; }
+
+h1, h2 { color: var(--ink); }
+h1 { font-size: 22px; }
+h2 { font-size: 17px; }
+
+/* انتخاب فایل */
+input[type="file"] { color: var(--muted); background: var(--chip); border: 1px solid var(--glass-border);
+                     box-shadow: inset 0 1px 0 var(--hi); }
+input[type="file"]:hover { border-color: var(--link); }
+input[type="file"]::file-selector-button { font: inherit; font-size: 14px; color: #fff; border: 0; border-radius: 10px;
+                     padding: 8px 14px; margin-inline-end: 12px; cursor: pointer;
+                     background: linear-gradient(135deg, #22d3ee, #8b5cf6); }
+
+/* دکمه‌ها */
+button { background: linear-gradient(135deg, #22d3ee, #8b5cf6); box-shadow: 0 4px 16px rgba(139,92,246,.45); border-radius: 12px; }
+button:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 6px 20px rgba(139,92,246,.55); }
+button.secondary { color: var(--ink); background: var(--chip); border: 1px solid var(--glass-border);
+                   box-shadow: inset 0 1px 0 var(--hi); }
+button.secondary:hover:not(:disabled) { background: var(--chip-hover); filter: none; }
+button.link { color: var(--link); background: none; border: 0; box-shadow: none; }
+button.link:hover:not(:disabled) { background: none; filter: none; text-decoration: underline; box-shadow: none; }
+
+/* صف انتخاب‌شده‌ها */
+.q-item { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; }
+.q-remove { background: var(--chip); color: var(--muted); border: 1px solid var(--glass-border); border-radius: 50%; }
+.q-item[data-state="done"] { border-color: var(--green); }
+.q-item[data-state="failed"] { border-color: var(--danger); }
+
+/* نوار پیشرفت */
+.bar { background: var(--track); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+.bar-fill { background: linear-gradient(90deg, #22d3ee, #8b5cf6, #ff4fd8); box-shadow: 0 0 12px rgba(139,92,246,.6); }
+.q-item[data-state="done"] .bar-fill { background: var(--green); box-shadow: 0 0 10px rgba(74,222,128,.5); }
+.q-item[data-state="failed"] .bar-fill { background: var(--danger); box-shadow: none; }
+
+/* فهرست فایل‌ها */
+.files li { border-bottom-color: var(--line); }
+.files a { color: var(--link); }
+
+/* پنجره‌ی فایل تکراری */
+dialog { background: var(--bg); color: var(--ink); border: 1px solid var(--glass-border);
+         border-radius: 18px; box-shadow: 0 20px 60px var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
+.dlg-check input { accent-color: #8b5cf6; }
+
+/* صفحه‌ی QR */
+.qr svg { background: #fff; padding: 4px; border: 0; border-radius: 16px;
+          box-shadow: 0 0 0 1px var(--glass-border), 0 10px 34px rgba(139,92,246,.4); }
+.qr-url a { color: var(--link); }
+
+/* هدر گوشی: فشرده‌تر از دسکتاپ */
+.hero.phone { padding-top: 14px; }
+.hero.phone .logo-wrap { width: 84px; height: 84px; }
+.hero.phone .hashtag { font-size: 30px; }
